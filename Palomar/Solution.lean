@@ -565,10 +565,10 @@ private lemma sharafutdinovRecon3D_eq_ext (m : ℕ) (b : OrthonormalBasis (Fin 3
   unfold sharafutdinovReconFrame
     MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.sharafutdinovReconFrame
   by_cases h : ∀ i : Fin m, j i ≠ 2
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     refine Finset.sum_congr rfl fun r _ => congrArg (· * vals r) ?_
     rfl
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 private lemma solProjM_eq_ext (m : ℕ) {d : ℕ} (ξ : Rd d) (T : (Fin m → Fin d) → ℂ) :
     solProjM m ξ T =
@@ -1012,7 +1012,7 @@ theorem local_patch_real_analytic_aniso_calderon_3D_H1 {L c_min C_max r_g δ : �
           (fun i j => (hA₂_sm i j).continuous) hE₁ hE₂ hdtn)⟩
 
 theorem local_patch_probe_and_cofactor_3D_H1 :
-    (let g := roughWkbCosBdry 2 1 (0 : R2) (WithLp.toLp 2 ![(1 : ℝ), 0]) (1 / 8)
+    (let g := roughWkbCosBdry 2 1 (0 : R2) (WithLp.toLp 2 ![(1 : ℝ), 0]) (1 / 8);
       ContDiff ℝ 2 g ∧ SupportedOnBottomPatch 2 (0 : R2) (1 / 4) g ∧
       g (pt3 (0 : R2) (-1)) = 1225 / 1024) ∧
     (∀ {L c C α δ : ℝ}, 0 < L → 0 < c → 0 < α → α ≤ 1 →
@@ -1025,12 +1025,13 @@ theorem local_patch_probe_and_cofactor_3D_H1 :
         (∀ i j : Fin 3, IsHolderAtOnBox L (pt3 x' (-L / 2)) α (fun x => A₂ x i j)) →
         HasEqualWeakH1LocalPatchAnisoDtN L x₀ δ A₁ A₂ →
         bdryCofactor2 A₁ (pt3 x' (-L / 2)) = bdryCofactor2 A₂ (pt3 x' (-L / 2))) := by
-  refine ⟨?_, fun hL hc hα0 hα1 hx' hx'0 hx'1 hA₁ hA₂ hE₁ hE₂ hhol₁ hhol₂ hdtn =>
+  refine ⟨?_, fun {_ _ _ _ _} hL hc hα0 hα1 {_ _} hx' hx'0 hx'1 {_ _} hA₁ hA₂ hE₁ hE₂ hhol₁ hhol₂ hdtn =>
     MathlibExt.Analysis.Scattering.LocalDataGaugeFreeAnisoJet3D.local_patch_gauge_free_aniso_bdry_cofactor_determination_3D_H1
       hL hc hα0 hα1 hx' hx'0 hx'1 hA₁ hA₂ hE₁ hE₂ hhol₁ hhol₂
       (hasEqualWeakH1LocalPatchAnisoDtN_toExt hL hc hA₁ hA₂ hE₁ hE₂ hdtn)⟩
   obtain ⟨hcd, hsup, hval⟩ :=
     MathlibExt.Analysis.Scattering.LocalDataGaugeFreeAnisoJet3D.local_patch_probe_nonvacuous_witness
+  dsimp only
   rw [roughWkbCosBdry_eq]
   exact ⟨hcd, supportedOnBottomPatch_ofExt hsup, hval⟩
 

@@ -417,7 +417,7 @@ theorem local_patch_real_analytic_aniso_calderon_3D_H1 {L c_min C_max r_g δ : �
   sorry
 
 theorem local_patch_probe_and_cofactor_3D_H1 :
-    (let g := roughWkbCosBdry 2 1 (0 : R2) (WithLp.toLp 2 ![(1 : ℝ), 0]) (1 / 8)
+    (let g := roughWkbCosBdry 2 1 (0 : R2) (WithLp.toLp 2 ![(1 : ℝ), 0]) (1 / 8);
       ContDiff ℝ 2 g ∧ SupportedOnBottomPatch 2 (0 : R2) (1 / 4) g ∧
       g (pt3 (0 : R2) (-1)) = 1225 / 1024) ∧
     (∀ {L c C α δ : ℝ}, 0 < L → 0 < c → 0 < α → α ≤ 1 →
