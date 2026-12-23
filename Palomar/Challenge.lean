@@ -222,6 +222,24 @@ def IsOrderNBdryNormalGauge (L : ℝ) (x₀ : R2) (δ : ℝ) (N : ℕ) (A : Anis
     iterDirDerivR 2 k (fun x => (A x).adjugate 1 2) (pt3 x' (-L / 2)) = 0 ∧
     iterDirDerivR 2 k (fun x => (A x).adjugate 2 2 - 1) (pt3 x' (-L / 2)) = 0
 
+def e2 (j : Fin 2) : R2 := EuclideanSpace.single j 1
+def proj2 (x : R3) : R2 := x 0 • e2 0 + x 1 • e2 1
+def IsBdryNormalGauge (S : Set R3) (A : AnisoMatR 3) : Prop :=
+  ∀ x ∈ S, A x 0 2 = 0 ∧ A x 1 2 = 0 ∧ A x 2 0 = 0 ∧ A x 2 1 = 0 ∧
+    A x 0 0 * A x 1 1 - A x 0 1 ^ 2 = 1
+def SupportedOnBottomPatch (L : ℝ) (x₀ : R2) (δ : ℝ) (g : R3 → ℝ) : Prop :=
+  (∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+    g (boxPoint b3 j (L / 2) y) = 0 ∧ (j ≠ 2 → g (boxPoint b3 j (-L / 2) y) = 0)) ∧
+  ∀ (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+    proj2 (boxPoint b3 2 (-L / 2) y) ∉ Metric.ball x₀ δ → g (boxPoint b3 2 (-L / 2) y) = 0
+def HasEqualWeakH1LocalPatchAnisoDtN (L : ℝ) (x₀ : R2) (δ : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
+  ∀ (g h : R3 → ℝ), ContDiff ℝ 2 g → ContDiff ℝ 2 h →
+    SupportedOnBottomPatch L x₀ δ g → SupportedOnBottomPatch L x₀ δ h →
+    ∀ (G H U₁ U₂ : H1Ambient L), IsH1Jet L g G → IsH1Jet L h H →
+      IsWeakH1AnisoHarmonic L A₁ U₁ → U₁ - G ∈ H10Box3 L →
+      IsWeakH1AnisoHarmonic L A₂ U₂ → U₂ - G ∈ H10Box3 L →
+      h1AnisoBilin L A₁ U₁ H = h1AnisoBilin L A₂ U₂ H
+
 def tiltedMat : Matrix (Fin 3) (Fin 3) ℝ := !![2, 0, 1; 0, 1, 1; 1, 1, 3]
 noncomputable def tiltedVaryingCond (x : R3) : Matrix (Fin 3) (Fin 3) ℝ :=
   tiltedMat + (Real.sin (x 2) / 16) • !![0, 0, 1; 0, 0, 0; 1, 0, 0]
@@ -356,6 +374,62 @@ theorem secondDeriv_weakDtN_strict_neg_witness :
     IsBddSymmPert 2 1 H ∧
     AnalyticAt ℝ (fun t : ℝ => weakDtNVal 2 (fun x => A₀ x + t • H x) G G) 0 ∧
     iteratedDeriv 2 (fun t : ℝ => weakDtNVal 2 (fun x => A₀ x + t • H x) G G) 0 < 0 := by
+  sorry
+
+
+theorem local_patch_gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1 {L c C δ : ℝ}
+    (hL : 0 < L) (hc : 0 < c) (hδ : 0 < δ)
+    {x₀ : R2} (hx0 : |x₀ 0| + δ < L / 2) (hx1 : |x₀ 1| + δ < L / 2)
+    {A₁ A₂ : AnisoMatR 3}
+    (hA₁ : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x => A₁ x i j))
+    (hA₂ : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x => A₂ x i j))
+    (hE₁ : IsAnisoElliptic c C A₁) (hE₂ : IsAnisoElliptic c C A₂)
+    (hdtn : HasEqualWeakH1LocalPatchAnisoDtN L x₀ δ A₁ A₂) (N : ℕ) :
+    ∃ Φ Ψ : R3 → R3,
+      IsGlobalBoxDiffeo L Φ Ψ ∧
+      ∀ m ≤ N, ∀ x' ∈ Metric.ball x₀ δ, ∀ i j : Fin 3,
+        iterDirDerivR 2 m (fun x => boxDiffeoPush Φ Ψ A₁ x i j) (pt3 x' (-L / 2)) =
+          iterDirDerivR 2 m (fun x => A₂ x i j) (pt3 x' (-L / 2)) := by
+  sorry
+
+theorem local_patch_real_analytic_aniso_calderon_3D_H1 {L c_min C_max r_g δ : ℝ}
+    (hL : 0 < L) (hc_min : 0 < c_min) (hr_g : 0 < r_g) (hδ : 0 < δ)
+    {U : Set R3} (hU_conn : IsPreconnected U)
+    {x₀ : R2} (hx0 : |x₀ 0| < L / 2) (hx1 : |x₀ 1| < L / 2)
+    (hball_sub : Metric.ball (pt3 x₀ (-L / 2)) r_g ⊆ U)
+    {A₁ A₂ : AnisoMatR 3}
+    (hA₁_sm : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x => A₁ x i j))
+    (hA₂_sm : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x => A₂ x i j))
+    (hE₁ : IsAnisoElliptic c_min C_max A₁) (hE₂ : IsAnisoElliptic c_min C_max A₂)
+    (hdtn : HasEqualWeakH1LocalPatchAnisoDtN L x₀ δ A₁ A₂) :
+    ((∀ i j : Fin 3, AnalyticOnNhd ℝ (fun x => A₁ x i j) U) →
+      (∀ i j : Fin 3, AnalyticOnNhd ℝ (fun x => A₂ x i j) U) →
+      IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) A₁ →
+      IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) A₂ →
+      ∀ x ∈ U, A₁ x = A₂ x) ∧
+    (∀ {Φ₁ Ψ₁ Φ₂ Ψ₂ : R3 → R3},
+      IsGlobalBoxDiffeo L Φ₁ Ψ₁ → IsGlobalBoxDiffeo L Φ₂ Ψ₂ →
+      (∀ i j : Fin 3, AnalyticOnNhd ℝ (fun x => boxDiffeoPush Φ₁ Ψ₁ A₁ x i j) U) →
+      (∀ i j : Fin 3, AnalyticOnNhd ℝ (fun x => boxDiffeoPush Φ₂ Ψ₂ A₂ x i j) U) →
+      IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) (boxDiffeoPush Φ₁ Ψ₁ A₁) →
+      IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) (boxDiffeoPush Φ₂ Ψ₂ A₂) →
+      ∀ x ∈ U, boxDiffeoPush Φ₁ Ψ₁ A₁ x = boxDiffeoPush Φ₂ Ψ₂ A₂ x) := by
+  sorry
+
+theorem local_patch_probe_and_cofactor_3D_H1 :
+    (let g := roughWkbCosBdry 2 1 (0 : R2) (WithLp.toLp 2 ![(1 : ℝ), 0]) (1 / 8)
+      ContDiff ℝ 2 g ∧ SupportedOnBottomPatch 2 (0 : R2) (1 / 4) g ∧
+      g (pt3 (0 : R2) (-1)) = 1225 / 1024) ∧
+    (∀ {L c C α δ : ℝ}, 0 < L → 0 < c → 0 < α → α ≤ 1 →
+      ∀ {x₀ x' : R2}, x' ∈ Metric.ball x₀ δ → |x' 0| < L / 2 → |x' 1| < L / 2 →
+      ∀ {A₁ A₂ : AnisoMatR 3},
+        (∀ i j : Fin 3, Continuous (fun x => A₁ x i j)) →
+        (∀ i j : Fin 3, Continuous (fun x => A₂ x i j)) →
+        IsAnisoElliptic c C A₁ → IsAnisoElliptic c C A₂ →
+        (∀ i j : Fin 3, IsHolderAtOnBox L (pt3 x' (-L / 2)) α (fun x => A₁ x i j)) →
+        (∀ i j : Fin 3, IsHolderAtOnBox L (pt3 x' (-L / 2)) α (fun x => A₂ x i j)) →
+        HasEqualWeakH1LocalPatchAnisoDtN L x₀ δ A₁ A₂ →
+        bdryCofactor2 A₁ (pt3 x' (-L / 2)) = bdryCofactor2 A₂ (pt3 x' (-L / 2))) := by
   sorry
 
 end GaugeFreeAnisoBdryJet3DChallenge

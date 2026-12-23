@@ -9,7 +9,10 @@
     "GaugeFreeAnisoBdryJet3DChallenge.nonlinear_aniso_dtn_first_order_gauge_and_solenoidal_recon_3D_H1",
     "GaugeFreeAnisoBdryJet3DChallenge.gauge_free_holder_aniso_bdry_cofactor_and_metric_3D_H1",
     "GaugeFreeAnisoBdryJet3DChallenge.tiltedVaryingCond_witness",
-    "GaugeFreeAnisoBdryJet3DChallenge.secondDeriv_weakDtN_strict_neg_witness"
+    "GaugeFreeAnisoBdryJet3DChallenge.secondDeriv_weakDtN_strict_neg_witness",
+    "GaugeFreeAnisoBdryJet3DChallenge.local_patch_gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1",
+    "GaugeFreeAnisoBdryJet3DChallenge.local_patch_real_analytic_aniso_calderon_3D_H1",
+    "GaugeFreeAnisoBdryJet3DChallenge.local_patch_probe_and_cofactor_3D_H1"
   ],
   "definition_names": [
     "GaugeFreeAnisoBdryJet3DChallenge.IsAnisoElliptic",
@@ -39,7 +42,11 @@
     "GaugeFreeAnisoBdryJet3DChallenge.IsGlobalBoxDiffeo",
     "GaugeFreeAnisoBdryJet3DChallenge.IsOrderNBdryNormalGauge",
     "GaugeFreeAnisoBdryJet3DChallenge.tiltedMat",
-    "GaugeFreeAnisoBdryJet3DChallenge.tiltedVaryingCond"
+    "GaugeFreeAnisoBdryJet3DChallenge.tiltedVaryingCond",
+    "GaugeFreeAnisoBdryJet3DChallenge.proj2",
+    "GaugeFreeAnisoBdryJet3DChallenge.IsBdryNormalGauge",
+    "GaugeFreeAnisoBdryJet3DChallenge.SupportedOnBottomPatch",
+    "GaugeFreeAnisoBdryJet3DChallenge.HasEqualWeakH1LocalPatchAnisoDtN"
   ],
   "permitted_axioms": [
     "propext",

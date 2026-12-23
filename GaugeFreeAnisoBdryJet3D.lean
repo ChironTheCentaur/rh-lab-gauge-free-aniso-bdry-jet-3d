@@ -6,3 +6,4 @@ module
 
 public import MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D
 public import MathlibExt.Analysis.Scattering.GaugeFreeAnisoBdryJetAndAnalyticDtN3D
+public import MathlibExt.Analysis.Scattering.LocalDataGaugeFreeAnisoJet3D

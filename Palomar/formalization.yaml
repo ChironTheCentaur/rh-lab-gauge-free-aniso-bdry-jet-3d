@@ -1,8 +1,21 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Gauge-Free Lee-Uhlmann Arbitrary-Order Boundary Jet Determination, Real-Analyticity of the Nonlinear Weak H^1(Q_L) 3D Anisotropic DtN Map, and Linearized Tensor Tomography
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization in the non-vacuous Hilbert Sobolev space H^1(Q_L) on the 3D cube Q_L = (-L/2, L/2]^3: (1) full Born-Neumann real-analyticity (AnalyticAt) at t = 0 and universal diagonal concavity (d^2/dt^2 <= 0, with exact zero criterion and a strict negative witness) of the nonlinear weak H^1 Dirichlet-to-Neumann (DtN) pairing t |-> <Lambda_{A_0 + t H} G, K> for any bounded measurable uniformly elliptic background A_0 and bounded measurable symmetric perturbation H; (2) end-to-end nonlinear-to-Sharafutdinov bridge at A_0 = I_3 proving that first-order vanishing forces Saint-Venant vanishing, infinitesimal diffeomorphism gauge, and solenoidal L^2 uniqueness, with closed-form reconstruction from t-derivatives on three harmonic CGO probes; (3) gauge-free C^{0,alpha} Holder boundary cofactor and tangential metric (det A) A^{-1} reconstruction/uniqueness at any bottom-face point with sharpness non-uniqueness of full boundary values; and (4) explicit global C^infty boundary-fixing cube diffeomorphisms into arbitrary finite-order N boundary-normal coordinates and gauge-free Lee-Uhlmann (1989, CPAM, Theorem 1.1) arbitrary-order boundary jet determination in weak H^1(Q_L) (both canonical and single relative diffeomorphism forms, zero boundary-normal-gauge input hypothesis), paired with a smooth z-varying tilted witness.'
+  name: Local-Patch Gauge-Free Lee-Uhlmann Boundary Jet Determination, Real-Analytic 3D Anisotropic Calderon
+    Uniqueness, and Real-Analytic Weak H^1 DtN
+  description: 'Consolidated standalone Lean 4 (v4.36.0) + Mathlib formalization in the non-vacuous Hilbert
+    Sobolev space H^1(Q_L) on the 3D cube Q_L = (-L/2, L/2]^3: (1) Born-Neumann real-analyticity and universal
+    diagonal concavity (with strict negative witness) of the nonlinear weak H^1 anisotropic DtN pairing;
+    (2) nonlinear-to-Sharafutdinov tensor tomography bridge at A_0 = I_3 (infinitesimal diffeomorphism
+    gauge, solenoidal L^2 uniqueness, closed-form 3-probe reconstruction); (3) gauge-free C^{0,alpha}
+    Holder boundary cofactor and tangential metric recovery with sharpness non-uniqueness; (4) explicit
+    global C^infty boundary-fixing cube diffeomorphisms into arbitrary finite-order N boundary-normal
+    coordinates and gauge-free Lee-Uhlmann (1989, CPAM, Theorem 1.1) arbitrary-order boundary jet determination;
+    and (5) strictly local-patch measurements on an arbitrarily small open bottom-face disk B(x_0, delta)
+    x {-L/2} (5 of 6 faces and disk exterior completely unmeasured, zero known collar, zero boundary-normal
+    gauge), proving local-patch gauge-free cofactor recovery, local-patch arbitrary-order boundary jets,
+    and local-patch global real-analytic 3D anisotropic Calderon uniqueness across any preconnected open
+    domain U containing B(p_0, r_g).'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -26,7 +39,13 @@ sources:
   location: Communications on Pure and Applied Mathematics 42 (1989), no. 8, 1097-1112; doi:10.1002/cpa.3160420804
   relationship: adapts
   author_endorsement: n/a
-  note: 'Adapts Theorem 1.1 (boundary jet determination modulo boundary-fixing diffeomorphisms) to the non-vacuous weak H^1(Q_L) Dirichlet-to-Neumann setting on the 3D cube Q_L with zero boundary-normal-gauge input hypothesis: proves gauge-free C^{0,alpha} Holder boundary cofactor/metric reconstruction at order 0 and, for every finite order N, constructs an explicit global C^infty boundary-fixing diffeomorphism (depending on N) achieving order-N boundary-normal coordinates and matching all normal derivatives 0 <= m <= N across B(x_0, delta) x {-L/2}. Does not construct a single N-independent diffeomorphism matching all orders simultaneously and does not claim interior recovery.'
+  note: 'Adapts Theorem 1.1 (boundary jet determination modulo boundary-fixing diffeomorphisms) to the
+    non-vacuous weak H^1(Q_L) Dirichlet-to-Neumann setting on the 3D cube Q_L with zero boundary-normal-gauge
+    input hypothesis: proves gauge-free C^{0,alpha} Holder boundary cofactor/metric reconstruction at
+    order 0 and, for every finite order N, constructs an explicit global C^infty boundary-fixing diffeomorphism
+    (depending on N) achieving order-N boundary-normal coordinates and matching all normal derivatives
+    0 <= m <= N across B(x_0, delta) x {-L/2}. Does not construct a single N-independent diffeomorphism
+    matching all orders simultaneously and does not claim interior recovery.'
 - title: Integral Geometry of Tensor Fields
   authors:
   - Vladimir A. Sharafutdinov
@@ -34,10 +53,16 @@ sources:
   location: VSP, Utrecht, 1994; doi:10.1515/9783110900095
   relationship: adapts
   author_endorsement: n/a
-  note: Bridges the first-order Frechet derivative of the nonlinear weak H^1(Q_L) anisotropic DtN map at A_0 = I_3 directly to solenoidal projection, Saint-Venant tensor vanishing, infinitesimal diffeomorphism gauge characterization, solenoidal L^2 uniqueness, and closed-form reconstruction from three harmonic CGO probes.
+  note: Bridges the first-order Frechet derivative of the nonlinear weak H^1(Q_L) anisotropic DtN map
+    at A_0 = I_3 directly to solenoidal projection, Saint-Venant tensor vanishing, infinitesimal diffeomorphism
+    gauge characterization, solenoidal L^2 uniqueness, and closed-form reconstruction from three harmonic
+    CGO probes.
 completeness:
   scope: complete
-  note: All eight compared theorem proofs in Palomar/Solution.lean and all supporting theorems in SmoothAnisotropicFrechetAndGaugeBdry3D.lean and GaugeFreeAnisoBdryJetAndAnalyticDtN3D.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  note: All eleven compared theorem proofs in Palomar/Solution.lean and all supporting theorems across
+    SmoothAnisotropicFrechetAndGaugeBdry3D.lean, GaugeFreeAnisoBdryJetAndAnalyticDtN3D.lean, and LocalDataGaugeFreeAnisoJet3D.lean
+    compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice,
+    Quot.sound).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -53,50 +78,71 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Consolidated formalization of Born-Neumann real-analyticity and diagonal concavity of the nonlinear weak H^1 anisotropic DtN map, nonlinear-to-Sharafutdinov harmonic CGO tensor tomography bridge, gauge-free Holder boundary cofactor/metric recovery, global C^infty boundary-fixing box diffeomorphisms into arbitrary order-N boundary-normal coordinates, gauge-free Lee-Uhlmann arbitrary-order boundary jet determination, and non-vacuous witnesses.
+    prompting_notes: Consolidated formalization of Born-Neumann real-analyticity and diagonal concavity
+      of the nonlinear weak H^1 anisotropic DtN map, nonlinear-to-Sharafutdinov harmonic CGO tensor tomography
+      bridge, gauge-free Holder boundary cofactor/metric recovery, global C^infty boundary-fixing box
+      diffeomorphisms into arbitrary order-N boundary-normal coordinates, gauge-free Lee-Uhlmann arbitrary-order
+      boundary jet determination, and non-vacuous witnesses.
   spend_usd: subscription-based
-  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Supporting files under MathlibExt/ include 13 verbatim Apache-2.0 modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Supporting files under
+    MathlibExt/ include 13 verbatim Apache-2.0 modules from facebookresearch/atlas-lean (see NOTICE and
+    LICENSE.atlas).
 fidelity:
-  divergences: None between Palomar.Challenge and Palomar.Solution. Scope is explicitly limited to finite-order boundary jet determination on an open bottom-face patch (for each finite N, constructing an N-dependent global C^infty boundary-fixing diffeomorphism), C^{0,alpha} point cofactor recovery, and local real-analyticity/linearized tensor tomography at a fixed background; global nonlinear smooth non-analytic 3D anisotropic Calderon uniqueness remains open and is not claimed.
+  divergences: None between Palomar.Challenge and Palomar.Solution. Scope is explicitly limited to finite-order
+    boundary jet determination on an open bottom-face patch (for each finite N, constructing an N-dependent
+    global C^infty boundary-fixing diffeomorphism), C^{0,alpha} point cofactor recovery, and local real-analyticity/linearized
+    tensor tomography at a fixed background; global nonlinear smooth non-analytic 3D anisotropic Calderon
+    uniqueness remains open and is not claimed.
 review:
   status: self-assessed
   reviewers:
   - Skyler Niedzielski
-  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard
+    axioms.
 alignment:
   namespace: GaugeFreeAnisoBdryJet3DChallenge
   statements:
-  - source: Real-analyticity (Born-Neumann power series) and diagonal concavity with exact zero characterization of the nonlinear weak H^1(Q_L) anisotropic DtN pairing
+  - source: Real-analyticity (Born-Neumann power series) and diagonal concavity with exact zero characterization
+      of the nonlinear weak H^1(Q_L) anisotropic DtN pairing
     lean: GaugeFreeAnisoBdryJet3DChallenge.analyticAt_and_concavity_weakDtN
     module: Palomar.Solution
     status: proved
-    note: Delegates to GaugeFreeAnisoBdryJetAndAnalyticDtN3D.analyticAt_dtnPairing, secondDeriv_dtnPairing_diag_nonpos, and secondDeriv_dtnPairing_diag_eq_zero_iff.
-  - source: Explicit global C^infty boundary-fixing box diffeomorphism into order-N boundary-normal coordinates on an open boundary patch
+    note: Delegates to GaugeFreeAnisoBdryJetAndAnalyticDtN3D.analyticAt_dtnPairing, secondDeriv_dtnPairing_diag_nonpos,
+      and secondDeriv_dtnPairing_diag_eq_zero_iff.
+  - source: Explicit global C^infty boundary-fixing box diffeomorphism into order-N boundary-normal coordinates
+      on an open boundary patch
     lean: GaugeFreeAnisoBdryJet3DChallenge.exists_orderN_bdryNormal_diffeo_3D
     module: Palomar.Solution
     status: proved
     note: Delegates to GaugeFreeAnisoBdryJetAndAnalyticDtN3D.exists_orderN_bdryNormal_diffeo_3D and isOrderNBdryNormalGauge_entries.
-  - source: Gauge-free Lee-Uhlmann (1989, CPAM, Theorem 1.1) arbitrary-order boundary jet determination in canonical normal-gauge coordinates in weak H^1(Q_L)
+  - source: Gauge-free Lee-Uhlmann (1989, CPAM, Theorem 1.1) arbitrary-order boundary jet determination
+      in canonical normal-gauge coordinates in weak H^1(Q_L)
     lean: GaugeFreeAnisoBdryJet3DChallenge.gauge_free_lee_uhlmann_bdry_jet_determination_3D_H1
     module: Palomar.Solution
     status: proved
     note: Delegates to GaugeFreeAnisoBdryJetAndAnalyticDtN3D.gauge_free_lee_uhlmann_bdry_jet_determination_3D_H1.
-  - source: Single-relative-diffeomorphism gauge-free Lee-Uhlmann arbitrary-order boundary jet determination in weak H^1(Q_L)
+  - source: Single-relative-diffeomorphism gauge-free Lee-Uhlmann arbitrary-order boundary jet determination
+      in weak H^1(Q_L)
     lean: GaugeFreeAnisoBdryJet3DChallenge.gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1
     module: Palomar.Solution
     status: proved
     note: Delegates to GaugeFreeAnisoBdryJetAndAnalyticDtN3D.gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1.
-  - source: Nonlinear-to-Sharafutdinov bridge at A_0 = I_3 (infinitesimal diffeomorphism gauge, solenoidal L^2 uniqueness, and closed-form 3-probe reconstruction)
+  - source: Nonlinear-to-Sharafutdinov bridge at A_0 = I_3 (infinitesimal diffeomorphism gauge, solenoidal
+      L^2 uniqueness, and closed-form 3-probe reconstruction)
     lean: GaugeFreeAnisoBdryJet3DChallenge.nonlinear_aniso_dtn_first_order_gauge_and_solenoidal_recon_3D_H1
     module: Palomar.Solution
     status: proved
-    note: Delegates to SmoothAnisotropicFrechetAndGaugeBdry3D.nonlinear_aniso_dtn_first_order_eq_implies_gauge_3D_H1, solenoidal uniqueness, and closed-form reconstruction.
-  - source: Gauge-free C^{0,alpha} Holder boundary cofactor and tangential metric reconstruction/determination and sharpness non-uniqueness of full boundary values
+    note: Delegates to SmoothAnisotropicFrechetAndGaugeBdry3D.nonlinear_aniso_dtn_first_order_eq_implies_gauge_3D_H1,
+      solenoidal uniqueness, and closed-form reconstruction.
+  - source: Gauge-free C^{0,alpha} Holder boundary cofactor and tangential metric reconstruction/determination
+      and sharpness non-uniqueness of full boundary values
     lean: GaugeFreeAnisoBdryJet3DChallenge.gauge_free_holder_aniso_bdry_cofactor_and_metric_3D_H1
     module: Palomar.Solution
     status: proved
-    note: Delegates to SmoothAnisotropicFrechetAndGaugeBdry3D gauge-free cofactor reconstruction/determination, metric determination, and gauge-orbit non-uniqueness.
-  - source: Non-vacuous smooth z-varying tilted anisotropic witness violating boundary-normal gauge at orders 0 and 1 with order-N normal-gauge companions
+    note: Delegates to SmoothAnisotropicFrechetAndGaugeBdry3D gauge-free cofactor reconstruction/determination,
+      metric determination, and gauge-orbit non-uniqueness.
+  - source: Non-vacuous smooth z-varying tilted anisotropic witness violating boundary-normal gauge at
+      orders 0 and 1 with order-N normal-gauge companions
     lean: GaugeFreeAnisoBdryJet3DChallenge.tiltedVaryingCond_witness
     module: Palomar.Solution
     status: proved
@@ -106,5 +152,25 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Delegates to GaugeFreeAnisoBdryJetAndAnalyticDtN3D.secondDeriv_dtnPairing_strict_neg_witness.
-acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 13 verbatim upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+  - source: Local-patch gauge-free Lee-Uhlmann arbitrary-order boundary jet determination on B(x_0, delta)
+      x {-L/2} (zero known collar, zero gauge normalization)
+    lean: GaugeFreeAnisoBdryJet3DChallenge.local_patch_gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to LocalDataGaugeFreeAnisoJet3D.local_patch_gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1.
+  - source: Local-patch global real-analytic 3D anisotropic Calderon uniqueness (boundary-normal and up
+      to global C^infty boundary-fixing diffeomorphism)
+    lean: GaugeFreeAnisoBdryJet3DChallenge.local_patch_real_analytic_aniso_calderon_3D_H1
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to LocalDataGaugeFreeAnisoJet3D.local_patch_real_analytic_aniso_calderon_bdryNormal_3D_H1
+      and _up_to_diffeo_3D_H1.
+  - source: Non-vacuous local-patch bottom-face probe witness and local-patch gauge-free C^{0,alpha} Holder
+      boundary cofactor determination
+    lean: GaugeFreeAnisoBdryJet3DChallenge.local_patch_probe_and_cofactor_3D_H1
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to LocalDataGaugeFreeAnisoJet3D.local_patch_probe_nonvacuous_witness and local_patch_gauge_free_aniso_bdry_cofactor_determination_3D_H1.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 13 verbatim upstream Apache-2.0
+  helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 related_formalizations: []
