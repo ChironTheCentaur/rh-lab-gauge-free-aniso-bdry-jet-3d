@@ -1,0 +1,14 @@
+/-
+Copyright 2026 Skyler Niedzielski.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+-/
+module
+
+public import Palomar.Solution
+
+#print axioms GaugeFreeAnisoBdryJet3DChallenge.analyticAt_and_concavity_weakDtN
+#print axioms GaugeFreeAnisoBdryJet3DChallenge.exists_orderN_bdryNormal_diffeo_3D
+#print axioms GaugeFreeAnisoBdryJet3DChallenge.gauge_free_lee_uhlmann_bdry_jet_determination_3D_H1
+#print axioms GaugeFreeAnisoBdryJet3DChallenge.gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1
+#print axioms GaugeFreeAnisoBdryJet3DChallenge.tiltedVaryingCond_witness
+#print axioms GaugeFreeAnisoBdryJet3DChallenge.secondDeriv_weakDtN_strict_neg_witness

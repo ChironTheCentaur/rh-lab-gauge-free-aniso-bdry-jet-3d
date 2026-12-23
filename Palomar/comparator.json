@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "GaugeFreeAnisoBdryJet3DChallenge.analyticAt_and_concavity_weakDtN",
+    "GaugeFreeAnisoBdryJet3DChallenge.exists_orderN_bdryNormal_diffeo_3D",
+    "GaugeFreeAnisoBdryJet3DChallenge.gauge_free_lee_uhlmann_bdry_jet_determination_3D_H1",
+    "GaugeFreeAnisoBdryJet3DChallenge.gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1",
+    "GaugeFreeAnisoBdryJet3DChallenge.tiltedVaryingCond_witness",
+    "GaugeFreeAnisoBdryJet3DChallenge.secondDeriv_weakDtN_strict_neg_witness"
+  ],
+  "definition_names": [
+    "GaugeFreeAnisoBdryJet3DChallenge.IsAnisoElliptic",
+    "GaugeFreeAnisoBdryJet3DChallenge.IsMeasurableAnisoElliptic",
+    "GaugeFreeAnisoBdryJet3DChallenge.IsBddSymmPert",
+    "GaugeFreeAnisoBdryJet3DChallenge.H1Box3",
+    "GaugeFreeAnisoBdryJet3DChallenge.H10Box3",
+    "GaugeFreeAnisoBdryJet3DChallenge.h1AnisoBilin",
+    "GaugeFreeAnisoBdryJet3DChallenge.IsWeakH1AnisoHarmonic",
+    "GaugeFreeAnisoBdryJet3DChallenge.HasEqualWeakH1AnisoDtN",
+    "GaugeFreeAnisoBdryJet3DChallenge.weakDtNVal",
+    "GaugeFreeAnisoBdryJet3DChallenge.embJet",
+    "GaugeFreeAnisoBdryJet3DChallenge.clmToMat",
+    "GaugeFreeAnisoBdryJet3DChallenge.pushforwardMatAt",
+    "GaugeFreeAnisoBdryJet3DChallenge.boxDiffeoPush",
+    "GaugeFreeAnisoBdryJet3DChallenge.iterDirDerivR",
+    "GaugeFreeAnisoBdryJet3DChallenge.IsGlobalBoxDiffeo",
+    "GaugeFreeAnisoBdryJet3DChallenge.IsOrderNBdryNormalGauge",
+    "GaugeFreeAnisoBdryJet3DChallenge.tiltedMat",
+    "GaugeFreeAnisoBdryJet3DChallenge.tiltedVaryingCond"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
