@@ -1,7 +1,7 @@
 {
-  "title": "Gauge-Free Lee\u2013Uhlmann Arbitrary-Order Boundary Jet Determination and Real-Analyticity of the Nonlinear Weak H\u00b9(Q_L) 3D Anisotropic DtN Map (Lean 4)",
+  "title": "Gauge-Free Lee\u2013Uhlmann Arbitrary-Order Boundary Jet Determination, Real-Analytic Nonlinear Weak H\u00b9(Q_L) 3D Anisotropic DtN Map, and Linearized Tensor Tomography (Lean 4)",
   "upload_type": "software",
-  "description": "Machine-checked Lean 4.36.0 formalization of (1) Born\u2013Neumann real-analyticity and universal diagonal concavity (with strict negative witness) of the nonlinear weak H\u00b9(Q_L) 3D anisotropic Dirichlet-to-Neumann map; (2) explicit global C^\u221e boundary-fixing cube diffeomorphisms achieving arbitrary finite-order N boundary-normal coordinates on an open boundary patch; and (3) gauge-free Lee\u2013Uhlmann (1989, CPAM, Theorem 1.1) arbitrary-order boundary jet determination in weak H\u00b9(Q_L) with zero boundary-normal-gauge input hypothesis (both canonical and single relative diffeomorphism forms).",
+  "description": "Machine-checked Lean 4.36.0 formalization uniting: (1) Born\u2013Neumann real-analyticity and universal diagonal concavity (with strict negative witness) of the nonlinear weak H\u00b9(Q_L) 3D anisotropic DtN map; (2) the nonlinear-to-Sharafutdinov tensor tomography bridge at A\u2080 = I\u2083 (infinitesimal diffeomorphism gauge, solenoidal L\u00b2 uniqueness, closed-form 3-probe reconstruction); (3) gauge-free C^{0,\u03b1} H\u00f6lder boundary cofactor and tangential metric recovery with sharpness non-uniqueness; and (4) explicit global C^\u221e boundary-fixing cube diffeomorphisms into arbitrary finite-order N boundary-normal coordinates and gauge-free Lee\u2013Uhlmann (1989, CPAM, Theorem 1.1) arbitrary-order boundary jet determination in weak H\u00b9(Q_L).",
   "creators": [
     {
       "name": "Niedzielski, Skyler"
@@ -13,11 +13,11 @@
     "Calderon problem",
     "anisotropic conductivity",
     "Lee-Uhlmann",
+    "Sharafutdinov",
+    "tensor tomography",
     "boundary jet determination",
-    "boundary normal coordinates",
     "Dirichlet-to-Neumann map",
     "real analyticity",
-    "Born-Neumann series",
     "formal verification"
   ]
 }

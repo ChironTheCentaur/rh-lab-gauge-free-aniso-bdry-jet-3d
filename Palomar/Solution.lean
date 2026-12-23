@@ -8,7 +8,7 @@ public import Mathlib
 public import GaugeFreeAnisoBdryJet3D
 
 /-!
-# Solution: Gauge-Free Lee–Uhlmann Arbitrary-Order Boundary Jet Determination and Real-Analyticity of the Nonlinear Weak `H¹(Q_L)` 3D Anisotropic DtN Map
+# Solution: Gauge-Free Lee–Uhlmann Arbitrary-Order Boundary Jet Determination, Nonlinear Weak `H¹` Anisotropic DtN Real-Analyticity, and Sharafutdinov Linearized Tensor Tomography
 -/
 
 set_option autoImplicit false
@@ -17,7 +17,7 @@ set_option autoImplicit false
 noncomputable section
 namespace GaugeFreeAnisoBdryJet3DChallenge
 open MeasureTheory Filter Topology Metric Set Matrix
-open scoped BigOperators RealInnerProductSpace ENNReal Matrix
+open scoped BigOperators RealInnerProductSpace ENNReal Matrix FourierTransform
 
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R2 : Type := EuclideanSpace ℝ (Fin 2)
@@ -26,7 +26,6 @@ abbrev b3 : OrthonormalBasis (Fin 3) ℝ R3 := EuclideanSpace.basisFun (Fin 3) �
 def pt3 (y : R2) (z : ℝ) : R3 := y 0 • b3 0 + y 1 • b3 1 + z • b3 2
 abbrev AnisoMatR (d : ℕ) := Rd d → Matrix (Fin d) (Fin d) ℝ
 
-/-- Uniform symmetry and ellipticity `c_min |v|² ≤ vᵀ A(x) v ≤ C_max |v|²`. -/
 def IsAnisoElliptic {d : ℕ} (c_min C_max : ℝ) (A : AnisoMatR d) : Prop :=
   ∀ (x : Rd d), (A x).IsSymm ∧ ∀ (v : Fin d → ℝ),
     c_min * (∑ i : Fin d, v i ^ 2) ≤ dotProduct v ((A x).mulVec v) ∧
@@ -52,20 +51,16 @@ noncomputable abbrev H1Ambient (L : ℝ) := Lp (EuclideanSpace ℝ (Fin 4)) 2 (�
 
 noncomputable def jet4 (u : R3 → ℝ) (x : R3) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 (fun k : Fin 4 => Fin.cases (u x) (fun j : Fin 3 => gradVec u x j) k)
-
 def IsH1Jet (L : ℝ) (u : R3 → ℝ) (U : H1Ambient L) : Prop :=
   (U : R3 → EuclideanSpace ℝ (Fin 4)) =ᵐ[μBox3 L] jet4 u
-
 def H1Box3 (L : ℝ) : Set (H1Ambient L) :=
   { U : H1Ambient L |
     ∀ (φ : R3 → ℝ), ContDiff ℝ 2 φ → VanishesBoxBdryR L φ → ∀ j : Fin 3,
       ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 * gradVec φ x j +
             (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x) ∂(μBox3 L) = 0 }
-
 def H10Box3 (L : ℝ) : Set (H1Ambient L) :=
   closure { U : H1Ambient L |
     ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e U }
-
 noncomputable def h1AnisoBilin (L : ℝ) (A : AnisoMatR 3) (U V : H1Ambient L) : ℝ :=
   ∫ x, dotProduct (fun i : Fin 3 => (U x : EuclideanSpace ℝ (Fin 4)) i.succ)
     ((A x).mulVec (fun j : Fin 3 => (V x : EuclideanSpace ℝ (Fin 4)) j.succ)) ∂(μBox3 L)
@@ -76,16 +71,11 @@ def IsMeasurableAnisoElliptic (L c_min C_max : ℝ) (A : AnisoMatR 3) : Prop :=
     ∀ v : Fin 3 → ℝ,
       c_min * (∑ i : Fin 3, v i ^ 2) ≤ dotProduct v ((A x).mulVec v) ∧
       dotProduct v ((A x).mulVec v) ≤ C_max * (∑ i : Fin 3, v i ^ 2))
-
-/-- Essentially bounded symmetric measurable matrix perturbation on `Q_L`. -/
 def IsBddSymmPert (L M : ℝ) (H : AnisoMatR 3) : Prop :=
   (∀ i j : Fin 3, AEStronglyMeasurable (fun x => H x i j) (μBox3 L)) ∧
   ∀ᵐ x ∂(μBox3 L), (H x).IsSymm ∧ ∀ i j : Fin 3, |H x i j| ≤ M
-
 def IsWeakH1AnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (U : H1Ambient L) : Prop :=
   U ∈ H1Box3 L ∧ ∀ E ∈ H10Box3 L, h1AnisoBilin L A U E = 0
-
-/-- Weak conormal `H¹(Q_L)` DtN equality (`Λ_{A₁} = Λ_{A₂}`) on all `C²` boundary data. -/
 def HasEqualWeakH1AnisoDtN (L : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
   ∀ (g h : R3 → ℝ), ContDiff ℝ 2 g → ContDiff ℝ 2 h →
     ∀ (G H U₁ U₂ : H1Ambient L), IsH1Jet L g G → IsH1Jet L h H →
@@ -94,43 +84,112 @@ def HasEqualWeakH1AnisoDtN (L : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
       h1AnisoBilin L A₁ U₁ H = h1AnisoBilin L A₂ U₂ H
 
 open Classical in
-/-- Total weak `H¹(Q_L)` DtN pairing `⟨Λ_A G, H⟩`: equals `∫_{Q_L} (∇U)ᵀ A (∇H) dx` for the unique
-weak `A`-harmonic Dirichlet lift `U ∈ G + H¹₀(Q_L)` whenever a unique lift exists, and `0` else. -/
 noncomputable def weakDtNVal (L : ℝ) (A : AnisoMatR 3) (G H : H1Ambient L) : ℝ :=
   if h : ∃! U : H1Ambient L, IsWeakH1AnisoHarmonic L A U ∧ U - G ∈ H10Box3 L then
     h1AnisoBilin L A h.choose H
   else 0
-
 open Classical in
-/-- Canonical `H¹(Q_L)` jet representative of a `C¹` function `u : R3 → ℝ`. -/
 noncomputable def embJet (L : ℝ) (u : R3 → ℝ) : H1Ambient L :=
   if h : ∃ G : H1Ambient L, IsH1Jet L u G then h.choose else 0
+noncomputable def weakDtNValC (L : ℝ) (A : AnisoMatR 3) (u v : R3 → ℂ) : ℂ :=
+  let g₁ := embJet L (fun x => (u x).re); let g₂ := embJet L (fun x => (u x).im)
+  let h₁ := embJet L (fun x => (v x).re); let h₂ := embJet L (fun x => (v x).im)
+  ((weakDtNVal L A g₁ h₁ - weakDtNVal L A g₂ h₂ : ℝ) : ℂ) +
+    Complex.I * ((weakDtNVal L A g₁ h₂ + weakDtNVal L A g₂ h₁ : ℝ) : ℂ)
+def DtNFirstOrderVanishes (L : ℝ) (H : AnisoMatR 3) : Prop :=
+  ∀ (g h : R3 → ℝ), ContDiff ℝ 2 g → ContDiff ℝ 2 h →
+    HasDerivAt (fun t : ℝ => weakDtNVal L (fun x => 1 + t • H x) (embJet L g) (embJet L h)) 0 0
 
-/-- Matrix representation of a linear map `ℝ³ →L[ℝ] ℝ³` in the standard basis. -/
+abbrev SymTensor (m d : ℕ) := Rd d → (Fin m → Fin d) → ℂ
+def matToTensor (H : AnisoMatR 3) : SymTensor 2 3 :=
+  fun x idx => ((H x (idx 0) (idx 1) : ℝ) : ℂ)
+def tensorMap {m d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) (T : (Fin m → Fin d) → ℂ)
+    (idx : Fin m → Fin d) : ℂ :=
+  ∑ j : Fin m → Fin d, T j * ∏ k : Fin m, A (idx k) (j k)
+def projPerpMat {d : ℕ} (ξ : Rd d) : Matrix (Fin d) (Fin d) ℂ :=
+  fun i j => (if i = j then 1 else 0) - ((‖ξ‖⁻¹ * ξ i : ℝ) : ℂ) * ((‖ξ‖⁻¹ * ξ j : ℝ) : ℂ)
+def solProjM (m : ℕ) {d : ℕ} (ξ : Rd d) (T : (Fin m → Fin d) → ℂ) : (Fin m → Fin d) → ℂ :=
+  tensorMap (projPerpMat ξ) T
+def crossMat3C (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
+  !![0, -(ξ 2 : ℂ), (ξ 1 : ℂ); (ξ 2 : ℂ), 0, -(ξ 0 : ℂ); -(ξ 1 : ℂ), (ξ 0 : ℂ), 0]
+def saintVenantM (m : ℕ) (ξ : R3) (T : (Fin m → Fin 3) → ℂ) : (Fin m → Fin 3) → ℂ :=
+  tensorMap (crossMat3C ξ) T
+def frameMat (b : OrthonormalBasis (Fin 3) ℝ R3) : Matrix (Fin 3) (Fin 3) ℂ :=
+  fun a i => (b a i : ℂ)
+def countOnes {m : ℕ} (idx : Fin m → Fin 3) : ℕ :=
+  (Finset.univ.filter (fun k : Fin m => idx k = 1)).card
+def lagrangeWeight (m : ℕ) (k r : Fin (m + 1)) : ℂ :=
+  ((m.choose k.1 : ℂ)⁻¹) * ((Real.sqrt (1 + (r : ℝ) ^ 2) : ℂ) ^ m) *
+    (Lagrange.basis (Finset.univ : Finset (Fin (m + 1))) (fun j : Fin (m + 1) => (j : ℂ)) r).coeff k.1
+def sharafutdinovReconFrame (m : ℕ) (vals : Fin (m + 1) → ℂ) (idx : Fin m → Fin 3) : ℂ :=
+  if ∀ i : Fin m, idx i ≠ 2 then
+    ∑ r : Fin (m + 1),
+      lagrangeWeight m ⟨countOnes idx, Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans (by simp))⟩ r *
+        vals r
+  else 0
+def sharafutdinovRecon3D (m : ℕ) (b : OrthonormalBasis (Fin 3) ℝ R3)
+    (vals : Fin (m + 1) → ℂ) : (Fin m → Fin 3) → ℂ :=
+  tensorMap (frameMat b)ᴴ (sharafutdinovReconFrame m vals)
+def tensorTrace3 (T : (Fin 2 → Fin 3) → ℂ) : ℂ := ∑ k : Fin 3, T ![k, k]
+def traceRev3 (T : (Fin 2 → Fin 3) → ℂ) (idx : Fin 2 → Fin 3) : ℂ :=
+  (if idx 0 = idx 1 then tensorTrace3 T else 0) - T idx
+def fourierAnisoGauge (ξ : R3) (w : Fin 3 → ℂ) (idx : Fin 2 → Fin 3) : ℂ :=
+  (ξ (idx 0) : ℂ) * w (idx 1) + (ξ (idx 1) : ℂ) * w (idx 0) -
+    if idx 0 = idx 1 then ∑ k : Fin 3, (ξ k : ℂ) * w k else 0
+def cgoHarmWave1 (ξ η : R3) (x : R3) : ℂ :=
+  Complex.exp (-Complex.I *
+    (((⟪Real.pi • ξ, x⟫ : ℝ) : ℂ) + Complex.I * ((⟪(Real.pi * ‖ξ‖) • η, x⟫ : ℝ) : ℂ)))
+def cgoHarmWave2 (ξ η : R3) (x : R3) : ℂ :=
+  Complex.exp (-Complex.I *
+    (((⟪Real.pi • ξ, x⟫ : ℝ) : ℂ) + Complex.I * ((⟪(-(Real.pi * ‖ξ‖)) • η, x⟫ : ℝ) : ℂ)))
+def probeOrthDir (b : OrthonormalBasis (Fin 3) ℝ R3) (r : Fin 3) : R3 :=
+  (1 / Real.sqrt (1 + (r : ℝ) ^ 2)) • (-(r : ℝ) • b 0 + b 1)
+
+def bdryCofactorMat (M : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![M 2 2 * M 0 0 - M 0 2 ^ 2, M 2 2 * M 0 1 - M 0 2 * M 1 2;
+     M 2 2 * M 0 1 - M 0 2 * M 1 2, M 2 2 * M 1 1 - M 1 2 ^ 2]
+def bdryCofactor2 (A : AnisoMatR 3) (p : R3) : Matrix (Fin 2) (Fin 2) ℝ := bdryCofactorMat (A p)
+def bdryCofactorQuad (A : AnisoMatR 3) (p : R3) (ξ : R2) : ℝ :=
+  bdryCofactor2 A p 0 0 * ξ 0 ^ 2 + 2 * bdryCofactor2 A p 0 1 * (ξ 0 * ξ 1) +
+    bdryCofactor2 A p 1 1 * ξ 1 ^ 2
+noncomputable def metricOfCond3D (A : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  A.det • A⁻¹
+def IsHolderAtOnBox (L : ℝ) (p : R3) (α : ℝ) (f : R3 → ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ boxSetND b3 L, |f x - f p| ≤ C * ‖x - p‖ ^ α
+noncomputable def polyMollifier1D (t : ℝ) : ℝ :=
+  if |t| ≤ 1 then (35 / 32 : ℝ) * (1 - t ^ 2) ^ 3 else 0
+noncomputable def smoothstep7 (v : ℝ) : ℝ :=
+  if v ≤ 0 then 1 else if v < 1 then 1 - 35 * v ^ 4 + 84 * v ^ 5 - 70 * v ^ 6 + 20 * v ^ 7 else 0
+noncomputable def roughTanBump (x₀ : R2) (s : ℝ) (x : R3) : ℝ :=
+  polyMollifier1D ((x 0 - x₀ 0) / s) * polyMollifier1D ((x 1 - x₀ 1) / s)
+noncomputable def roughNormCut (L r₀ : ℝ) (x : R3) : ℝ := smoothstep7 (2 * (x 2 + L / 2) / r₀ - 1)
+noncomputable def roughWkbCosBdry (L r₀ : ℝ) (x₀ ξ : R2) (s : ℝ) (x : R3) : ℝ :=
+  roughTanBump x₀ s x * roughNormCut L r₀ x *
+    Real.cos ((ξ 0 * (x 0 - x₀ 0) + ξ 1 * (x 1 - x₀ 1)) / s ^ 2)
+noncomputable def roughWkbSinBdry (L r₀ : ℝ) (x₀ ξ : R2) (s : ℝ) (x : R3) : ℝ :=
+  roughTanBump x₀ s x * roughNormCut L r₀ x *
+    Real.sin ((ξ 0 * (x 0 - x₀ 0) + ξ 1 * (x 1 - x₀ 1)) / s ^ 2)
+noncomputable def roughTanMass : ℝ := (350 / 429 : ℝ) ^ 2
+noncomputable def bdryProbeEnergy (L : ℝ) (A : AnisoMatR 3) (x₀ ξ : R2) (s : ℝ) : ℝ :=
+  weakDtNVal L A (embJet L (roughWkbCosBdry L (L / 2) x₀ ξ s))
+      (embJet L (roughWkbCosBdry L (L / 2) x₀ ξ s)) +
+    weakDtNVal L A (embJet L (roughWkbSinBdry L (L / 2) x₀ ξ s))
+      (embJet L (roughWkbSinBdry L (L / 2) x₀ ξ s))
+
 noncomputable def clmToMat (L : R3 →L[ℝ] R3) : Matrix (Fin 3) (Fin 3) ℝ :=
   fun i j => L (EuclideanSpace.single j 1) i
-
-/-- Pointwise Tartar conductivity pushforward `|det J|⁻¹ · (J A Jᵀ)`. -/
 noncomputable def pushforwardMatAt (J A : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   |J.det|⁻¹ • (J * A * Jᵀ)
-
-/-- Tartar pushforward `(Φ_* A)(y) = |det DΦ(Ψ y)|⁻¹ DΦ(Ψ y) A(Ψ y) DΦ(Ψ y)ᵀ`. -/
 noncomputable def boxDiffeoPush (Φ Ψ : R3 → R3) (A : AnisoMatR 3) (y : R3) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   pushforwardMatAt (clmToMat (fderiv ℝ Φ (Ψ y))) (A (Ψ y))
-
-/-- Iterated directional derivative `∂_{x_i}^n F` along the `i`-th standard basis vector. -/
 noncomputable def iterDirDerivR (i : Fin 3) : ℕ → (R3 → ℝ) → (R3 → ℝ)
   | 0, F => F
   | n + 1, F => fun x => fderiv ℝ (iterDirDerivR i n F) x (b3 i)
 
-/-- Global `C^∞` diffeomorphism `(Φ, Ψ)` of `ℝ³` preserving `Q_L`, fixing all six faces of `∂Q_L`
-pointwise, with strictly positive Jacobian determinant everywhere and equal to `id` off a ball. -/
 def IsGlobalBoxDiffeo (L : ℝ) (Φ Ψ : R3 → R3) : Prop :=
-  ContDiff ℝ (⊤ : ℕ∞) Φ ∧
-  ContDiff ℝ (⊤ : ℕ∞) Ψ ∧
-  (∀ x, Ψ (Φ x) = x) ∧
-  (∀ x, Φ (Ψ x) = x) ∧
+  ContDiff ℝ (⊤ : ℕ∞) Φ ∧ ContDiff ℝ (⊤ : ℕ∞) Ψ ∧
+  (∀ x, Ψ (Φ x) = x) ∧ (∀ x, Φ (Ψ x) = x) ∧
   (∀ x, Φ x ∈ boxSetND b3 L ↔ x ∈ boxSetND b3 L) ∧
   (∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
     Φ (boxPoint b3 j (L / 2) y) = boxPoint b3 j (L / 2) y ∧
@@ -138,24 +197,21 @@ def IsGlobalBoxDiffeo (L : ℝ) (Φ Ψ : R3 → R3) : Prop :=
   (∀ x, 0 < (fderiv ℝ Φ x).det) ∧
   (∃ R : ℝ, ∀ x, x ∉ Metric.closedBall (0 : R3) R → Φ x = x)
 
-/-- Order-`N` boundary-normal gauge on `B(x₀, δ) × {-L/2}`: the adjugate metric `g = A.adjugate`
-satisfies `∂_z^k g₀₂ = ∂_z^k g₁₂ = ∂_z^k (g₂₂ - 1) = 0` for all `0 ≤ k ≤ N`. -/
 def IsOrderNBdryNormalGauge (L : ℝ) (x₀ : R2) (δ : ℝ) (N : ℕ) (A : AnisoMatR 3) : Prop :=
   ∀ x' ∈ Metric.ball x₀ δ, ∀ k ≤ N,
     iterDirDerivR 2 k (fun x => (A x).adjugate 0 2) (pt3 x' (-L / 2)) = 0 ∧
     iterDirDerivR 2 k (fun x => (A x).adjugate 1 2) (pt3 x' (-L / 2)) = 0 ∧
     iterDirDerivR 2 k (fun x => (A x).adjugate 2 2 - 1) (pt3 x' (-L / 2)) = 0
 
-/-- Concrete constant tilted anisotropic matrix with `A₀₂ = A₁₂ = 1 ≠ 0` and `det A_T = 2 ≠ 1`. -/
 def tiltedMat : Matrix (Fin 3) (Fin 3) ℝ := !![2, 0, 1; 0, 1, 1; 1, 1, 3]
-
-/-- Concrete smooth `z`-varying tilted conductivity violating boundary-normal gauge at both
-order `0` and order `1` on `{x₂ = -1}`. -/
 noncomputable def tiltedVaryingCond (x : R3) : Matrix (Fin 3) (Fin 3) ℝ :=
   tiltedMat + (Real.sin (x 2) / 16) • !![0, 0, 1; 0, 0, 0; 1, 0, 0]
 
 
 section Bridge
+
+private lemma pt3_eq_ext (y : R2) (z : ℝ) :
+    pt3 y z = MathlibExt.Analysis.Scattering.RealAnalyticAnisotropicCalderon3D.pt3 y z := rfl
 
 private lemma inner_vec_ibpTestVec (v : EuclideanSpace ℝ (Fin 4))
     (φ : MathlibExt.Analysis.Scattering.HelmholtzVolumeScattering.R3 → ℝ) (j : Fin 3)
@@ -212,7 +268,7 @@ private lemma embJet_eq_embH1 {L : ℝ} (hL : 0 < L) {u : R3 → ℝ} (hu : Cont
     embJet L u = (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL u hu).1 := by
   have hex : ∃ G : H1Ambient L, IsH1Jet L u G := ⟨_, isH1Jet_embH1 hL hu⟩
   unfold embJet
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   exact eq_embH1_of_isH1Jet hL hu hex.choose_spec
 
 private lemma mem_closure_ext_h10Pre_iff {L : ℝ} (hL : 0 < L)
@@ -322,7 +378,7 @@ private lemma weakDtNVal_eq_dtnPairing {L c C : ℝ} (hL : 0 < L) (hc : 0 < c) {
         hL hc hE hV_0 hV_h)
   change weakDtNVal L A G0 H'.1 = _
   unfold weakDtNVal
-  rw [dif_pos hex]
+  rw [dite_eq_left hex]
   have hch : hex.choose = u0 := (hex.choose_spec.2 u0 hu_spec).symm
   rw [hch]
   rw [MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.dtnPairing_eq hL hc hE G' H']
@@ -342,6 +398,22 @@ private lemma weakDtNVal_eventuallyEq_dtnPairing {L c C M : ℝ} (hL : 0 < L) (h
   exact weakDtNVal_eq_dtnPairing hL (by positivity : 0 < c / 2)
     (MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.isMeasurableAnisoElliptic_add_smul
       hE hH ht.le) G' H'
+
+private lemma dtNFirstOrderVanishes_toExt {L M : ℝ} (hL : 0 < L) {H : AnisoMatR 3}
+    (hH : IsBddSymmPert L M H) (hfirst : DtNFirstOrderVanishes L H) :
+    MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.DtNFirstOrderVanishes
+      L hL H := by
+  intro g h hg hh
+  have hg1 : ContDiff ℝ 1 g := hg.of_le (by norm_num)
+  have hh1 : ContDiff ℝ 1 h := hh.of_le (by norm_num)
+  have hev := weakDtNVal_eventuallyEq_dtnPairing hL one_pos
+    (MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.isMeasurableAnisoElliptic_one L)
+    hH
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL g hg1)
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL h hh1)
+  refine hev.hasDerivAt_iff.mp ?_
+  have h1 := hfirst g h hg hh
+  rwa [embJet_eq_embH1 hL hg1, embJet_eq_embH1 hL hh1] at h1
 
 private lemma hasEqualWeakH1AnisoDtN_toExt {L c_min C_max : ℝ} (hL : 0 < L) (hc_min : 0 < c_min)
     {A₁ A₂ : AnisoMatR 3}
@@ -420,6 +492,85 @@ private lemma hasEqualWeakH1AnisoDtN_ofExt {L c_min C_max : ℝ} (hL : 0 < L) (h
   rw [h1, h2]
   exact hdtn g h hg hh
 
+private lemma roughWkbCosBdry_eq (L r₀ : ℝ) (x₀ ξ : R2) (s : ℝ) :
+    roughWkbCosBdry L r₀ x₀ ξ s =
+      MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughWkbCosBdry L r₀ x₀ ξ s := by
+  funext x
+  simp only [roughWkbCosBdry,
+    MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughWkbCosBdry,
+    roughTanBump, MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughTanBump,
+    roughNormCut, MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughNormCut,
+    polyMollifier1D, MathlibExt.Analysis.Scattering.RoughCalderon3D.polyMollifier1D,
+    smoothstep7, MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.smoothstep7]
+
+private lemma roughWkbSinBdry_eq (L r₀ : ℝ) (x₀ ξ : R2) (s : ℝ) :
+    roughWkbSinBdry L r₀ x₀ ξ s =
+      MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughWkbSinBdry L r₀ x₀ ξ s := by
+  funext x
+  simp only [roughWkbSinBdry,
+    MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughWkbSinBdry,
+    roughTanBump, MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughTanBump,
+    roughNormCut, MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughNormCut,
+    polyMollifier1D, MathlibExt.Analysis.Scattering.RoughCalderon3D.polyMollifier1D,
+    smoothstep7, MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.smoothstep7]
+
+private lemma bdryProbeEnergy_eq {L c C : ℝ} (hL : 0 < L) (hc : 0 < c) {A : AnisoMatR 3}
+    (hA : ∀ i j : Fin 3, Continuous (fun x => A x i j)) (hE : IsAnisoElliptic c C A)
+    (x₀ ξ : R2) (s : ℝ) :
+    bdryProbeEnergy L A x₀ ξ s =
+      MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.bdryProbeEnergy
+        hL hc hA hE x₀ ξ s := by
+  have hEm := MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.isMeasurableAnisoElliptic_of_continuous (L := L) hA hE
+  have hcos : ContDiff ℝ 1 (MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughWkbCosBdry L (L / 2) x₀ ξ s) :=
+    (MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.contDiff_roughWkbCosBdry L (L / 2) x₀ ξ s).of_le (by norm_num)
+  have hsin : ContDiff ℝ 1 (MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.roughWkbSinBdry L (L / 2) x₀ ξ s) :=
+    (MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.contDiff_roughWkbSinBdry L (L / 2) x₀ ξ s).of_le (by norm_num)
+  unfold bdryProbeEnergy
+    MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.bdryProbeEnergy
+  rw [roughWkbCosBdry_eq, roughWkbSinBdry_eq, embJet_eq_embH1 hL hcos, embJet_eq_embH1 hL hsin,
+    weakDtNVal_eq_dtnPairing hL hc hEm, weakDtNVal_eq_dtnPairing hL hc hEm,
+    MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.dtnPairing_eq hL hc hEm,
+    MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.dtnPairing_eq hL hc hEm,
+    MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDtNPairingMeas_eq_continuous hL hc hA hE,
+    MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDtNPairingMeas_eq_continuous hL hc hA hE]
+
+private lemma sharafutdinovRecon3D_eq_ext (m : ℕ) (b : OrthonormalBasis (Fin 3) ℝ R3)
+    (vals : Fin (m + 1) → ℂ) :
+    sharafutdinovRecon3D m b vals =
+      MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.sharafutdinovRecon3D m b vals := by
+  funext idx
+  unfold sharafutdinovRecon3D
+    MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.sharafutdinovRecon3D
+    tensorMap MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.tensorMap
+    frameMat MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.frameMat
+  refine Finset.sum_congr rfl fun j _ => congrArg (· * _) ?_
+  unfold sharafutdinovReconFrame
+    MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.sharafutdinovReconFrame
+  by_cases h : ∀ i : Fin m, j i ≠ 2
+  · rw [if_pos h, if_pos h]
+    refine Finset.sum_congr rfl fun r _ => congrArg (· * vals r) ?_
+    rfl
+  · rw [if_neg h, if_neg h]
+
+private lemma solProjM_eq_ext (m : ℕ) {d : ℕ} (ξ : Rd d) (T : (Fin m → Fin d) → ℂ) :
+    solProjM m ξ T =
+      MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.solProjM m ξ T := rfl
+private lemma traceRev3_eq_ext (T : (Fin 2 → Fin 3) → ℂ) :
+    traceRev3 T =
+      MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.traceRev3 T := rfl
+private lemma matToTensor_eq_ext (H : AnisoMatR 3) :
+    matToTensor H =
+      MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.matToTensor H := rfl
+private lemma cgoHarmWave1_eq_ext (ξ η : R3) :
+    cgoHarmWave1 ξ η =
+      MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.cgoHarmWave1 ξ η := rfl
+private lemma cgoHarmWave2_eq_ext (ξ η : R3) :
+    cgoHarmWave2 ξ η =
+      MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.cgoHarmWave2 ξ η := rfl
+private lemma probeOrthDir_eq_ext (b : OrthonormalBasis (Fin 3) ℝ R3) (r : Fin 3) :
+    probeOrthDir b r =
+      MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.probeOrthDir b r := rfl
+
 private lemma iterDirDerivR_eq_ext (i : Fin 3) (n : ℕ) (F : R3 → ℝ) :
     iterDirDerivR i n F =
       MathlibExt.Analysis.Scattering.RealAnalyticAnisotropicCalderon3D.iterDirDerivR i n F := by
@@ -439,7 +590,7 @@ private lemma isOrderNBdryNormalGauge_ofExt {L δ : ℝ} {x₀ : R2} {N : ℕ} {
     (h : MathlibExt.Analysis.Scattering.GaugeFreeAnisoBdryJetAndAnalyticDtN3D.IsOrderNBdryNormalGauge
       L x₀ δ N A) :
     IsOrderNBdryNormalGauge L x₀ δ N A := fun x' hx' k hk => by
-  simpa only [iterDirDerivR_eq_ext] using h x' hx' k hk
+  simpa only [iterDirDerivR_eq_ext, pt3_eq_ext] using h x' hx' k hk
 
 end Bridge
 
@@ -525,7 +676,7 @@ theorem exists_orderN_bdryNormal_diffeo_3D {L c C δ : ℝ} (hL : 0 < L) (hc : 0
       hE_push hBNG
   refine ⟨Φ, Ψ, isGlobalBoxDiffeo_ofExt hD, isOrderNBdryNormalGauge_ofExt hBNG, fun x' hx' k hk => ?_⟩
   have h := hent x' hx' k hk
-  simp only [iterDirDerivR_eq_ext]
+  simp only [iterDirDerivR_eq_ext, pt3_eq_ext]
   exact ⟨h.1, h.2.1, h.2.2.2.2⟩
 
 theorem gauge_free_lee_uhlmann_bdry_jet_determination_3D_H1 {L c C δ : ℝ}
@@ -551,7 +702,7 @@ theorem gauge_free_lee_uhlmann_bdry_jet_determination_3D_H1 {L c C δ : ℝ}
   refine ⟨Φ₁, Ψ₁, Φ₂, Ψ₂, isGlobalBoxDiffeo_ofExt hD₁, isGlobalBoxDiffeo_ofExt hD₂,
     isOrderNBdryNormalGauge_ofExt hBNG₁, isOrderNBdryNormalGauge_ofExt hBNG₂,
     fun m hm x' hx' i j => ?_⟩
-  simp only [iterDirDerivR_eq_ext]
+  simp only [iterDirDerivR_eq_ext, pt3_eq_ext]
   exact hjet m hm x' hx' i j
 
 theorem gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1 {L c C δ : ℝ}
@@ -573,8 +724,120 @@ theorem gauge_free_lee_uhlmann_rel_diffeo_jet_3D_H1 {L c C δ : ℝ}
       (hasEqualWeakH1AnisoDtN_toExt hL hc (fun i j => (hA₁ i j).continuous)
         (fun i j => (hA₂ i j).continuous) hE₁ hE₂ hdtn) N
   refine ⟨Φ, Ψ, isGlobalBoxDiffeo_ofExt hD, fun m hm x' hx' i j => ?_⟩
-  simp only [iterDirDerivR_eq_ext]
+  simp only [iterDirDerivR_eq_ext, pt3_eq_ext]
   exact hjet m hm x' hx' i j
+
+theorem nonlinear_aniso_dtn_first_order_gauge_and_solenoidal_recon_3D_H1 {L M : ℝ} (hL : 0 < L)
+    (hM : 0 ≤ M) {H : AnisoMatR 3} (hH : IsBddSymmPert L M H) (hsym : ∀ x, (H x).IsSymm)
+    (hsupp : ∀ x, x ∉ boxSetND b3 L → H x = 0) :
+    (DtNFirstOrderVanishes L H →
+      (∀ {ξ : R3}, ξ ≠ 0 →
+        solProjM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (matToTensor H x) idx) ξ) = 0 ∧
+        saintVenantM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (matToTensor H x) idx) ξ) = 0 ∧
+        ∃ w : Fin 3 → ℂ, (fun idx => 𝓕 (fun x => matToTensor H x idx) ξ) = fourierAnisoGauge ξ w) ∧
+      ((∀ ξ : R3, ξ ≠ 0 →
+        solProjM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (matToTensor H x) idx) ξ) =
+          fun idx => 𝓕 (fun x => traceRev3 (matToTensor H x) idx) ξ) →
+        H =ᵐ[volume] 0)) ∧
+    (∀ {ξ : R3}, ξ ≠ 0 → ∀ (b : OrthonormalBasis (Fin 3) ℝ R3),
+      b 2 = (‖ξ‖⁻¹ : ℝ) • ξ →
+      sharafutdinovRecon3D 2 b (fun r : Fin 3 =>
+          (-(((Real.pi : ℂ) ^ 2) * ((‖ξ‖ ^ 2 : ℝ) : ℂ)))⁻¹ *
+            deriv (fun t : ℝ => weakDtNValC L (fun x => 1 + t • H x)
+              (cgoHarmWave2 ξ (probeOrthDir b r))
+              (cgoHarmWave1 ξ (probeOrthDir b r))) 0) =
+        solProjM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (matToTensor H x) idx) ξ)) := by
+  refine ⟨fun hfirst => ⟨fun hξ =>
+      MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.nonlinear_aniso_dtn_first_order_eq_implies_gauge_3D_H1
+        hL hM hH hsym hsupp (dtNFirstOrderVanishes_toExt hL hH hfirst) hξ,
+      fun hsol =>
+      MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.nonlinear_aniso_dtn_solenoidal_uniqueness_3D_H1
+        hL hM hH hsym hsupp (dtNFirstOrderVanishes_toExt hL hH hfirst) hsol⟩,
+    fun {ξ} hξ b hb2 => ?_⟩
+  rw [sharafutdinovRecon3D_eq_ext, solProjM_eq_ext]
+  simp_rw [traceRev3_eq_ext, matToTensor_eq_ext]
+  rw [← MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.nonlinear_aniso_dtn_solenoidal_recon_3D_H1
+    hL hM hH hsym hsupp hξ b hb2]
+  refine congrArg
+    (MathlibExt.Analysis.IntegralGeometry.TensorTomography3D.sharafutdinovRecon3D 2 b)
+    (funext fun r =>
+      congrArg (fun z => (-(((Real.pi : ℂ) ^ 2) * ((‖ξ‖ ^ 2 : ℝ) : ℂ)))⁻¹ * z) ?_)
+  simp_rw [probeOrthDir_eq_ext, cgoHarmWave1_eq_ext, cgoHarmWave2_eq_ext]
+  let η := MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.probeOrthDir b r
+  let u2 := MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.cgoHarmWave2 ξ η
+  let u1 := MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.cgoHarmWave1 ξ η
+  have hu2 : ContDiff ℝ 1 u2 :=
+    MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.contDiff_cgoHarmWave _ 1
+  have hu1 : ContDiff ℝ 1 u1 :=
+    MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.contDiff_cgoHarmWave _ 1
+  have h2r : ContDiff ℝ 1 (fun x => (u2 x).re) := Complex.reCLM.contDiff.comp hu2
+  have h2i : ContDiff ℝ 1 (fun x => (u2 x).im) := Complex.imCLM.contDiff.comp hu2
+  have h1r : ContDiff ℝ 1 (fun x => (u1 x).re) := Complex.reCLM.contDiff.comp hu1
+  have h1i : ContDiff ℝ 1 (fun x => (u1 x).im) := Complex.imCLM.contDiff.comp hu1
+  have hE1 := MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.isMeasurableAnisoElliptic_one L
+  have e11 := weakDtNVal_eventuallyEq_dtnPairing hL one_pos hE1 hH
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h2r)
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h1r)
+  have e22 := weakDtNVal_eventuallyEq_dtnPairing hL one_pos hE1 hH
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h2i)
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h1i)
+  have e12 := weakDtNVal_eventuallyEq_dtnPairing hL one_pos hE1 hH
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h2r)
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h1i)
+  have e21 := weakDtNVal_eventuallyEq_dtnPairing hL one_pos hE1 hH
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h2i)
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL _ h1r)
+  have hev : (fun t : ℝ => weakDtNValC L (fun x => 1 + t • H x) u2 u1) =ᶠ[𝓝 0]
+      (fun t : ℝ => MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.dtnPairingC L
+        (fun x => 1 + t • H x)
+        (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1C L hL u2 hu2)
+        (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1C L hL u1 hu1)) := by
+    filter_upwards [e11, e22, e12, e21] with t h11 h22 h12 h21
+    unfold weakDtNValC
+      MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.dtnPairingC
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1C
+    simp only [embJet_eq_embH1 hL h2r, embJet_eq_embH1 hL h2i,
+      embJet_eq_embH1 hL h1r, embJet_eq_embH1 hL h1i, h11, h22, h12, h21]
+  exact hev.deriv_eq
+
+theorem gauge_free_holder_aniso_bdry_cofactor_and_metric_3D_H1 {L c C α : ℝ} (hL : 0 < L)
+    (hc : 0 < c) (hα0 : 0 < α) (hα1 : α ≤ 1) {A₁ A₂ : AnisoMatR 3}
+    (hA₁ : ∀ i j : Fin 3, Continuous (fun x => A₁ x i j))
+    (hA₂ : ∀ i j : Fin 3, Continuous (fun x => A₂ x i j))
+    (hE₁ : IsAnisoElliptic c C A₁) (hE₂ : IsAnisoElliptic c C A₂)
+    {x₀ : R2} (hx0 : |x₀ 0| < L / 2) (hx1 : |x₀ 1| < L / 2)
+    (hhol₁ : ∀ i j : Fin 3, IsHolderAtOnBox L (pt3 x₀ (-L / 2)) α (fun x => A₁ x i j))
+    (hhol₂ : ∀ i j : Fin 3, IsHolderAtOnBox L (pt3 x₀ (-L / 2)) α (fun x => A₂ x i j)) :
+    (∀ {ξ : R2}, ξ ≠ 0 →
+      Tendsto (bdryProbeEnergy L A₁ x₀ ξ) (𝓝[>] 0)
+        (𝓝 (roughTanMass * Real.sqrt (bdryCofactorQuad A₁ (pt3 x₀ (-L / 2)) ξ)))) ∧
+    (HasEqualWeakH1AnisoDtN L A₁ A₂ →
+      bdryCofactor2 A₁ (pt3 x₀ (-L / 2)) = bdryCofactor2 A₂ (pt3 x₀ (-L / 2)) ∧
+      metricOfCond3D (A₁ (pt3 x₀ (-L / 2))) 0 0 = metricOfCond3D (A₂ (pt3 x₀ (-L / 2))) 0 0 ∧
+      metricOfCond3D (A₁ (pt3 x₀ (-L / 2))) 0 1 = metricOfCond3D (A₂ (pt3 x₀ (-L / 2))) 0 1 ∧
+      metricOfCond3D (A₁ (pt3 x₀ (-L / 2))) 1 1 = metricOfCond3D (A₂ (pt3 x₀ (-L / 2))) 1 1) ∧
+    (∃ (c' C' : ℝ) (_ : 0 < c') (B : AnisoMatR 3),
+      (∀ i j : Fin 3, Continuous (fun x => B x i j)) ∧
+      IsAnisoElliptic c' C' B ∧ IsAnisoElliptic c' C' A₁ ∧
+      HasEqualWeakH1AnisoDtN L B A₁ ∧
+      B (pt3 x₀ (-L / 2)) ≠ A₁ (pt3 x₀ (-L / 2)) ∧
+      bdryCofactor2 B (pt3 x₀ (-L / 2)) = bdryCofactor2 A₁ (pt3 x₀ (-L / 2))) := by
+  refine ⟨fun {ξ} hξ =>
+      (MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.gauge_free_aniso_bdry_cofactor_recon_3D_H1
+        hL hc hα0 hα1 hA₁ hE₁ hx0 hx1 hhol₁ hξ).congr fun s => (bdryProbeEnergy_eq hL hc hA₁ hE₁ x₀ ξ s).symm,
+    fun hDtN =>
+      ⟨MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.gauge_free_aniso_bdry_cofactor_determination_3D_H1
+          hL hc hα0 hα1 hA₁ hA₂ hE₁ hE₂ hx0 hx1 hhol₁ hhol₂
+          (hasEqualWeakH1AnisoDtN_toExt hL hc hA₁ hA₂ hE₁ hE₂ hDtN),
+       MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.gauge_free_aniso_bdry_metric_determination_3D_H1
+          hL hc hα0 hα1 hA₁ hA₂ hE₁ hE₂ hx0 hx1 hhol₁ hhol₂
+          (hasEqualWeakH1AnisoDtN_toExt hL hc hA₁ hA₂ hE₁ hE₂ hDtN)⟩,
+    ?_⟩
+  obtain ⟨c', C', hc', B, hB, hEB, hEA, hDtN, hne, hcof, _⟩ :=
+    MathlibExt.Analysis.Scattering.SmoothAnisotropicFrechetAndGaugeBdry3D.gauge_orbit_bdry_value_nonuniqueness_3D_H1
+      hL hc hA₁ hE₁ hx0 hx1
+  exact ⟨c', C', hc', B, hB, hEB, hEA,
+    hasEqualWeakH1AnisoDtN_ofExt hL hc' hB hA₁ hEB hEA hDtN, hne, hcof⟩
 
 theorem tiltedVaryingCond_witness :
     (∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x => tiltedVaryingCond x i j)) ∧
@@ -594,7 +857,7 @@ theorem tiltedVaryingCond_witness :
   obtain ⟨hsm, hE, h02, h12, hdet, hd02, hcomp⟩ :=
     MathlibExt.Analysis.Scattering.GaugeFreeAnisoBdryJetAndAnalyticDtN3D.tiltedVaryingCond_witness
   refine ⟨hsm, hE, h02, h12, hdet, ?_, fun N => ?_⟩
-  · rw [iterDirDerivR_eq_ext]; exact hd02
+  · simp only [iterDirDerivR_eq_ext, pt3_eq_ext]; exact hd02
   · obtain ⟨c', C', hc', Φ, Ψ, hD, hE1, hE2, hBNG, hdtn, hne⟩ := hcomp N
     exact ⟨c', C', hc', Φ, Ψ, isGlobalBoxDiffeo_ofExt hD, hE1, hE2,
       isOrderNBdryNormalGauge_ofExt hBNG,
